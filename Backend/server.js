@@ -340,6 +340,59 @@ app.get("/api", (req, res) => {
 });
 
 // ============================================
+// NOTIFICATION TELEGRAM
+// ============================================
+
+async function envoyerNotificationTelegram(participation) {
+
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const chatId = process.env.TELEGRAM_CHAT_ID;
+
+    if (!token || !chatId) {
+        console.error("Configuration Telegram manquante.");
+        return;
+    }
+
+    const messageTelegram =
+        `🔔 FUNTONE BONUS INTERNATIONAL\n\n` +
+        `Nouvelle participation enregistrée !\n\n` +
+        `🌍 Pays : ${participation.nomPays}\n` +
+        `📌 Référence : ${participation.reference}\n` +
+        `📅 Date : ${new Date(participation.date).toLocaleString("fr-FR")}\n` +
+        `⏳ Statut : En attente\n\n` +
+        `ℹ️ Participation fictive de démonstration.`;
+
+    try {
+
+        const response = await fetch(
+            `https://api.telegram.org/bot${token}/sendMessage`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    text: messageTelegram
+                })
+            }
+        );
+
+        const resultat = await response.json();
+
+        if (!response.ok || !resultat.ok) {
+            console.error("Échec de l'envoi de la notification Telegram.");
+        }
+
+    } catch (erreur) {
+
+        console.error("Erreur de notification Telegram :", erreur.message);
+    }
+}
+
+// ============================================
 // INSCRIPTION DES PARTICIPANTS
 // ============================================
 
@@ -413,6 +466,9 @@ app.post("/api/participations", (req, res) => {
         participations.push(nouvelleParticipation);
 
         sauvegarderParticipations(participations);
+
+      // Envoyer une notification Telegram
+envoyerNotificationTelegram(nouvelleParticipation);
 
         return res.status(201).json({
 
