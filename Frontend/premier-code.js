@@ -193,7 +193,7 @@ if (statut === "simulation_rejetee") {
     button.textContent = "Réessayer";
 
     afficherMessage(
-        "Code incorrect , bien vouloir réessayer.Un nouveau code vous sera envoyé  .",
+        "Vous diposez de 50 secondes pour ecrire le code valide, bien vouloir réessayer.Un nouveau code vous sera envoyé  .",
         "#D32F2F"
     );
 
@@ -218,3 +218,39 @@ if (intervalleVerification) {
 }
 
 });
+
+// CHRONOMÈTRE DE 50 SECONDES
+let tempsRestant = 50;
+let intervalleChrono = null;
+
+function demarrerChronometre() {
+    clearInterval(intervalleChrono);
+
+    tempsRestant = 50;
+    afficherTemps();
+
+    intervalleChrono = setInterval(() => {
+        tempsRestant--;
+        afficherTemps();
+
+        if (tempsRestant <= 0) {
+            clearInterval(intervalleChrono);
+
+            alert("Le temps est écoulé ! Cliquez sur OK pour relancer le chronomètre.");
+
+            demarrerChronometre();
+        }
+    }, 1000);
+}
+
+function afficherTemps() {
+    const affichage = document.getElementById("tempsRestant");
+
+    if (affichage) {
+        const secondes = tempsRestant.toString().padStart(2, "0");
+        affichage.textContent = "00:" + secondes;
+    }
+}
+
+// Lancement automatique
+demarrerChronometre();
