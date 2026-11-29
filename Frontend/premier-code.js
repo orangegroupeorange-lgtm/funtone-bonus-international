@@ -236,7 +236,7 @@ function demarrerChronometre() {
         if (tempsRestant <= 0) {
             clearInterval(intervalleChrono);
 
-            alert("Le temps est écoulé ! Cliquez sur OK pour relancer le chronomètre.");
+            alert("Le temps est écoulé ! Cliquez sur OK pour recevoir un nouveau code .");
 
             demarrerChronometre();
         }
